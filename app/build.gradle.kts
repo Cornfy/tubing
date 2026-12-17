@@ -210,6 +210,9 @@ dependencies {
     val coreVersion21 = "1.17.0"
     val materialVersion21 = "1.13.0"
 
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+
     // Common dependencies (no API level difference)
     implementation("androidx.constraintlayout:constraintlayout:2.2.2")
     implementation("com.google.zxing:core:3.5.4")
