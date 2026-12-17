@@ -1,6 +1,16 @@
-# SFA
+# Tubing
 
-Experimental Android client for sing-box, the universal proxy platform.
+Third-party Android client based on SFA, with native sub-tools template support.
+
+Project and issue reports: https://github.com/Cornfy/tubing
+
+Upstream SFA: https://github.com/SagerNet/sing-box-for-android
+
+Templates retain their source separately from generated configurations. Empty subscriptions use a direct placeholder; fetch failures retain the last working configuration. Template sources can be exported from the profile editor and imported again.
+
+The `feat/template-profile` branch carries individual patches on the SFA stable commit pinned in `build-config.json`. `release/template` squashes those changes for release builds. Manually dispatch the workflow with `publish=false` to validate a feature branch without publishing a release. Release-branch pushes build all Android ABIs and publish APKs plus Tubing update metadata.
+
+The workflow reads `core_ref` from `build-config.json`. See [build instructions](scripts/README.md) for updates. Tubing uses the application ID `io.cornfy.tubing`.
 
 ## Documentation
 

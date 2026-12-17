@@ -11,6 +11,6 @@ class XposedInit(base: XposedInterface, param: XposedModuleInterface.ModuleLoade
     }
 
     companion object {
-        const val TAG = "sing-box-lsposed"
+        const val TAG = "Tubing-lsposed"
     }
 }

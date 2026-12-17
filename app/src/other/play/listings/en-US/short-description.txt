@@ -1,1 +1,1 @@
-The universal proxy platform
+Tubing for Android with subscription templates and automatic profile updates
