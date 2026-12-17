@@ -5,7 +5,7 @@ import java.lang.reflect.Method
 import java.util.concurrent.ConcurrentHashMap
 
 object PrivilegeSettingsStore {
-    private const val SETTINGS_DIR = "/data/system/sing-box"
+    private const val SETTINGS_DIR = "/data/system/io.cornfy.tubing"
     private const val SETTINGS_FILE = "privilege_settings.conf"
 
     @Volatile

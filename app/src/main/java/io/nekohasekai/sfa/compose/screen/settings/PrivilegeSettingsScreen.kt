@@ -458,7 +458,7 @@ fun PrivilegeSettingsScreen(navController: NavController, serviceStatus: Status 
                                 }
                                 val timestamp =
                                     SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(Date())
-                                val outZip = File(exportBase, "sing-box-lsposed-debug-$timestamp.zip")
+                                val outZip = File(exportBase, "Tubing-lsposed-debug-$timestamp.zip")
                                 exportCancelled = false
                                 exportError = null
                                 showExportProgressDialog = true
