@@ -687,7 +687,7 @@ private suspend fun createProfileContent(profile: Profile): ByteArray {
         }
     }
     content.config = java.io.File(profile.typed.path).readText()
-    content.remotePath = profile.typed.remoteURL
+    if (profile.typed.type == TypedProfile.Type.Remote) content.remotePath = profile.typed.remoteURL
     content.autoUpdate = profile.typed.autoUpdate
     content.autoUpdateInterval = profile.typed.autoUpdateInterval
     content.lastUpdated = profile.typed.lastUpdated.time

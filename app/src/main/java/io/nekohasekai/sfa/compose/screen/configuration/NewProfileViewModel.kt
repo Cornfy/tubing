@@ -369,7 +369,7 @@ class NewProfileViewModel(application: Application) : AndroidViewModel(applicati
         // Get template content
         var templateContent =
             when (state.profileSource) {
-                ProfileSource.CreateNew -> "{}"
+                ProfileSource.CreateNew -> """{"_extra":{}}"""
                 ProfileSource.Import -> {
                     if (state.qrsData != null) {
                         val content = Libbox.decodeProfileContent(state.qrsData)
@@ -395,7 +395,18 @@ class NewProfileViewModel(application: Application) : AndroidViewModel(applicati
                 }
             }
 
-        templateContent = TemplateProfileSource.overrideSubscriptions(templateContent, state.templateSubUrls)
+        templateContent = try {
+            TemplateProfileSource.overrideSubscriptions(templateContent, state.templateSubUrls)
+        } catch (_: TemplateProfileSource.PlainConfigOverride) {
+            throw IllegalArgumentException(context.getString(R.string.profile_plain_config_override))
+        }
+        val uri = state.importUri
+        if (state.profileSource == ProfileSource.Import && state.qrsData == null &&
+            uri?.scheme in listOf("http", "https") &&
+            runCatching { !org.json.JSONObject(templateContent).has("_extra") }.getOrDefault(false)
+        ) {
+            typedProfile.remoteURL = uri.toString()
+        }
         ProfileUpdater.saveTemplate(profile, templateContent, initial = true)
         ProfileManager.create(profile, andSelect = true)
         return profile
