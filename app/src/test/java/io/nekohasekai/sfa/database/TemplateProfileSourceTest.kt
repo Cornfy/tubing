@@ -21,7 +21,7 @@ class TemplateProfileSourceTest {
         assertEquals("test", extra.getJSONArray("regions").getString(0))
         assertEquals(2, extra.getJSONArray("sub_urls").length())
         assertTrue(result.has("outbounds"))
-        assertTrue(TemplateProfileSource.hasSubscriptions(result.toString()))
+        assertEquals("compiled", render(result.toString()))
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -29,12 +29,48 @@ class TemplateProfileSourceTest {
         TemplateProfileSource.overrideSubscriptions("{}", listOf("https://example.invalid/a", "not-a-url"))
     }
 
+    private fun render(source: String) = TemplateProfileSource.render(source, { "compiled" }, {})
+
     @Test
     fun noUsableSubscriptionsRemainDrafts() {
-        assertFalse(TemplateProfileSource.hasSubscriptions("{}"))
-        assertFalse(TemplateProfileSource.hasSubscriptions("""{"_extra":{"sub_urls":[["name",""],"https://"]}}"""))
-        assertFalse(TemplateProfileSource.hasSubscriptions("""{"_extra":{"sub_urls":["https://example.invalid/a"]}}"""))
-        assertTrue(TemplateProfileSource.hasSubscriptions("""{"_extra":{"sub_urls":[["name","https://example.invalid/a"]]}}"""))
+        assertNull(render("""{"_extra":{}}"""))
+        assertNull(render("""{"_extra":{"sub_urls":[["name",""],"https://"]}}"""))
+        assertNull(render("""{"_extra":{"sub_urls":["https://example.invalid/a"]}}"""))
+        assertEquals("compiled", render("""{"_extra":{"sub_urls":[["name","https://example.invalid/a"]]}}"""))
+    }
+
+    @Test
+    fun plainTailnetConfigIsValidatedUnchangedWithoutFetchingSubscriptions() {
+        val source = """{ "endpoints": [{"type":"tailscale","tag":"tailnet"}], "outbounds":[] }"""
+        var checked = ""
+        assertEquals(source, TemplateProfileSource.render(source, { error("Unexpected compile") }, { checked = it }))
+        assertEquals(source, checked)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun plainConfigRejectsSubscriptionOverrides() {
+        TemplateProfileSource.overrideSubscriptions("{}", listOf("https://example.invalid/sub"))
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun invalidPlainConfigFailsValidation() {
+        TemplateProfileSource.render("{}", { "compiled" }, { error("Invalid config") })
+    }
+
+    @Test(expected = IllegalStateException::class)
+    fun failedSubscriptionNeverFallsBackToPlainConfig() {
+        val source = """{"_extra":{"sub_urls":[["name","https://example.invalid/a"]]}}"""
+        TemplateProfileSource.render(source, { error("Network failure") }, {})
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun remotePlainRefreshCannotIntroduceSubscriptionRequests() {
+        TemplateProfileSource.render("""{"_extra":{}}""", { "compiled" }, {}, plainOnly = true)
+    }
+
+    @Test(expected = org.json.JSONException::class)
+    fun malformedExtraIsNotPlain() {
+        render("""{"_extra":null}""")
     }
 
     @Test(expected = org.json.JSONException::class)
