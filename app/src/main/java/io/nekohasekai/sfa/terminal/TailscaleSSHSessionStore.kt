@@ -49,7 +49,7 @@ object TailscaleSSHSessionStore : GhosttyTerminalSession.EventListener {
             terminalSession = GhosttyTerminalSession(
                 Application.application,
                 GhosttyTerminalSession.Options(
-                    reportedVersion = "sing-box",
+                    reportedVersion = "Tubing",
                     terminfoName = presented.terminalType,
                 ),
             ),
